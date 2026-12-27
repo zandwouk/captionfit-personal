@@ -23,6 +23,7 @@ import { SAMPLE_SCRIPT } from './sample';
 
 type OutputTab = 'preview' | 'srt' | 'vtt';
 type Notice = { kind: 'success' | 'error'; text: string };
+type LocateRequest = { cueIndex: number; nonce: number };
 
 interface OptionField {
   key: keyof CaptionOptions;
@@ -80,7 +81,11 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<OutputTab>('preview');
   const [sourceName, setSourceName] = useState<string | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
+  const [locateRequest, setLocateRequest] = useState<LocateRequest | null>(
+    null,
+  );
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const cueRefs = useRef(new Map<number, HTMLLIElement>());
   const { script, options } = draft;
 
   useEffect(() => {
@@ -104,18 +109,51 @@ export default function App() {
     return map;
   }, [result.issues]);
 
+  useEffect(() => {
+    if (!locateRequest || activeTab !== 'preview') return;
+    const target = cueRefs.current.get(locateRequest.cueIndex);
+    if (!target) return;
+    const reduceMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (typeof target.scrollIntoView === 'function') {
+      target.scrollIntoView({
+        behavior: reduceMotion ? 'auto' : 'smooth',
+        block: 'center',
+      });
+    }
+    target.focus({ preventScroll: true });
+  }, [locateRequest, activeTab, result.cues]);
+
   const errorIssues = result.issues.filter((issue) => issue.severity === 'error');
   const warningIssues = result.issues.filter(
     (issue) => issue.severity === 'warning',
   );
-  const visibleIssues = result.issues.slice(0, 3);
-  const hiddenIssueCount = result.issues.length - visibleIssues.length;
+  const hasCueIssues = result.issues.some(
+    (issue) => issue.cueIndex !== undefined,
+  );
   const outputFormat: 'SRT' | 'VTT' = activeTab === 'vtt' ? 'VTT' : 'SRT';
   const outputText = outputFormat === 'VTT' ? vtt : srt;
+
+  const clearLocate = () => setLocateRequest(null);
+
+  const selectTab = (value: OutputTab) => {
+    setActiveTab(value);
+    if (value !== 'preview') clearLocate();
+  };
+
+  const locateIssue = (cueIndex: number) => {
+    setActiveTab('preview');
+    setLocateRequest((previous) => ({
+      cueIndex,
+      nonce: (previous?.nonce ?? 0) + 1,
+    }));
+  };
 
   const updateScript = (value: string) => {
     setDraft((previous) => ({ ...previous, script: value }));
     setSourceName(null);
+    clearLocate();
   };
 
   const updateOption = (key: keyof CaptionOptions, rawValue: number) => {
@@ -125,12 +163,14 @@ export default function App() {
       ...previous,
       options: { ...previous.options, [key]: value },
     }));
+    clearLocate();
   };
 
   const loadSample = () => {
     setDraft((previous) => ({ ...previous, script: SAMPLE_SCRIPT }));
     setSourceName(null);
     setActiveTab('preview');
+    clearLocate();
     setNotice({ kind: 'success', text: '已载入示例口播稿。' });
   };
 
@@ -138,6 +178,7 @@ export default function App() {
     setDraft((previous) => ({ ...previous, script: '' }));
     setSourceName(null);
     setActiveTab('preview');
+    clearLocate();
     setNotice(null);
   };
 
@@ -146,6 +187,7 @@ export default function App() {
       ...previous,
       options: getDefaultOptions(),
     }));
+    clearLocate();
     setNotice({ kind: 'success', text: '已恢复默认切分参数。' });
   };
 
@@ -177,6 +219,7 @@ export default function App() {
       setDraft((previous) => ({ ...previous, script: text }));
       setSourceName(file.name);
       setActiveTab('preview');
+      clearLocate();
       setNotice({
         kind: 'success',
         text: `已导入 ${file.name}，共 ${countDisplayChars(text)} 个显示字符。`,
@@ -473,7 +516,7 @@ export default function App() {
                     aria-selected={activeTab === value}
                     aria-controls="output-panel"
                     className={`tab${activeTab === value ? ' tab--active' : ''}`}
-                    onClick={() => setActiveTab(value)}
+                    onClick={() => selectTab(value)}
                   >
                     {label}
                   </button>
@@ -504,22 +547,15 @@ export default function App() {
                 </span>
                 <div className="risk-banner__body">
                   <strong>{riskTitle}</strong>
-                  {visibleIssues.length > 0 && (
-                    <ul>
-                      {visibleIssues.map((issue, index) => (
-                        <li key={`${issue.code}-${issue.cueIndex ?? 'global'}-${index}`}>
-                          {issue.message}
-                        </li>
-                      ))}
-                      {hiddenIssueCount > 0 && (
-                        <li>还有 {hiddenIssueCount} 条提示，见下方镜头标记。</li>
-                      )}
-                    </ul>
-                  )}
-                  {visibleIssues.length === 0 && (
+                  {result.issues.length === 0 ? (
                     <span>
                       结束于 {formatClock(result.stats.endMs)} · 共{' '}
                       {result.stats.totalReadableUnits} 可读字 · 0 warning
+                    </span>
+                  ) : (
+                    <span>
+                      共 {result.issues.length} 项，完整清单见下方
+                      {hasCueIssues ? '，可定位到对应镜头。' : '。'}
                     </span>
                   )}
                 </div>
@@ -537,13 +573,55 @@ export default function App() {
                 </span>
                 <div className="risk-banner__body">
                   <strong>{riskTitle}</strong>
-                  <ul>
-                    {visibleIssues.map((issue, index) => (
-                      <li key={`${issue.code}-${index}`}>{issue.message}</li>
-                    ))}
-                  </ul>
+                  <span>共 {result.issues.length} 项，完整清单见下方。</span>
                 </div>
               </div>
+            )}
+
+            {result.issues.length > 0 && (
+              <section
+                className="risk-list"
+                data-testid="risk-list"
+                aria-labelledby="risk-list-title"
+              >
+                <div className="risk-list__head">
+                  <h3 id="risk-list-title" className="risk-list__title">
+                    风险清单
+                  </h3>
+                  <span className="risk-list__meta">
+                    {errorIssues.length} 个错误 · {warningIssues.length} 条提示
+                  </span>
+                </div>
+                <ul className="risk-list__items">
+                  {result.issues.map((issue, index) => {
+                    const cueIndex = issue.cueIndex;
+                    return (
+                      <li
+                        key={`${issue.code}-${cueIndex ?? 'global'}-${index}`}
+                        className={`risk-item risk-item--${issue.severity}`}
+                        data-testid={`risk-item-${index + 1}`}
+                      >
+                        <span className="risk-item__level">
+                          {issue.severity === 'error' ? '错误' : '提示'}
+                        </span>
+                        <span className="risk-item__message">{issue.message}</span>
+                        {cueIndex !== undefined ? (
+                          <button
+                            type="button"
+                            className="risk-item__locate"
+                            aria-label={`定位到第 ${cueIndex} 个镜头`}
+                            onClick={() => locateIssue(cueIndex)}
+                          >
+                            定位镜头 {String(cueIndex).padStart(2, '0')}
+                          </button>
+                        ) : (
+                          <span className="risk-item__global">全局参数</span>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
             )}
 
             <div
@@ -557,10 +635,21 @@ export default function App() {
                   <ol className="cue-list" aria-label="字幕镜头列表">
                     {result.cues.map((cue) => {
                       const cueIssues = issuesByCue.get(cue.index) ?? [];
+                      const isLocated = locateRequest?.cueIndex === cue.index;
                       return (
                         <li
                           key={cue.index}
-                          className={`cue${cueIssues.length > 0 ? ' cue--warning' : ''}`}
+                          ref={(node) => {
+                            if (node) {
+                              cueRefs.current.set(cue.index, node);
+                            } else {
+                              cueRefs.current.delete(cue.index);
+                            }
+                          }}
+                          tabIndex={-1}
+                          aria-current={isLocated ? 'true' : undefined}
+                          data-located={isLocated ? 'true' : undefined}
+                          className={`cue${cueIssues.length > 0 ? ' cue--warning' : ''}${isLocated ? ' cue--located' : ''}`}
                           data-testid={`cue-${cue.index}`}
                         >
                           <span className="cue__index" aria-label={`镜头 ${cue.index}`}>
@@ -588,6 +677,9 @@ export default function App() {
                                 <span aria-hidden="true">⚠</span>{' '}
                                 {cueIssues.map(issueShortLabel).join(' · ')}
                               </p>
+                            )}
+                            {isLocated && (
+                              <span className="cue__located-tag">当前定位</span>
                             )}
                           </div>
                           <span

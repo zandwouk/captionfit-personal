@@ -1,4 +1,4 @@
-# Git 提交记录（main，按时间正序）
+# Git 提交记录（截至 v1.1 代码提交 f744b50，共 10 条；最终文档 5 条提交见 `git log --oneline`）
 
 ```text
 ab42f22 2026-12-27 chore: import CaptionFit v1.0 baseline

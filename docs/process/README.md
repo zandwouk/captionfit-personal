@@ -22,4 +22,5 @@
 - 本地 QA 时间：2026-12-27 14:05（Asia/Shanghai）前后；线上 QA 时间：14:08 前后。
 - 线上 QA 地址带 `?qa=20261227` 以避免缓存；实际页面仍为 `https://zandwouk.github.io/captionfit-personal/`。
 - PR 快照中“GitHub Review 数：0”是事实；独立审查由 AI 子代理完成，不体现在 GitHub Review 对象中，见 `docs/Review.md`。
-- 最终文档 PR 合并后，PR/Issue #3/#4 的状态与最新 Actions 记录会变化；本目录快照以合并后为准。
+- Issue 快照抓取自最终文档 PR 合并前：#1、#2 已关闭，#3、#4 仍为 OPEN，随后由 PR #7 关闭；最新状态以 GitHub 实时页面为准。
+- `git-log.txt` 只包含到 v1.1 代码提交 `f744b50` 的 10 条 main 提交；最终文档的 5 条提交见 `git log --oneline`。

@@ -43,6 +43,7 @@
 | 看板 | 使用 Issues + Labels + Milestone；未创建 GitHub Projects v2，原因是 token 无 `project` scope；不虚报 Projects 记录 |
 | 分支 | `main` 保持线性；每个变更走 `docs/*` 或 `feat/*` 分支 → PR → rebase merge；未开启强制分支保护/必需审批 |
 | 基线流水线 | 基线 push 触发 CI run `52063964907` 与 Deploy run `52063964876`，均 success（见 Actions） |
+| v1.1 流水线 | PR #5 CI `52064682751`、PR #6 CI `52066627348` success；v1.1 代码 `f744b50` 的 main CI `52066750184` 与 Deploy `52066750112` 均 success |
 
 ### 2.1 Pages 为什么预先启用
 

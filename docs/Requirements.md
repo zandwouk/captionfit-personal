@@ -1,7 +1,7 @@
 # CaptionFit 需求规格与验收契约（个人版 v1.1）
 
 > 版本：1.1  
-> 状态：v1.1 范围已冻结；实现与实测结果见 [`TestReport.md`](TestReport.md)  
+> 状态：v1.1 已实现并部署；实测结果见 [`TestReport.md`](TestReport.md)  
 > 适用作业：软件工程课程个人大作业（2）  
 > 基线：CaptionFit v1.0（`zandwouk/captionfit@5f65540`，15 条提交、81 条测试）  
 > 来源 Issue：[#1 契约与设计](https://github.com/zandwouk/captionfit-personal/issues/1)、[#2 v1.1 增量](https://github.com/zandwouk/captionfit-personal/issues/2)、[#3 质量](https://github.com/zandwouk/captionfit-personal/issues/3)、[#4 交付](https://github.com/zandwouk/captionfit-personal/issues/4)  

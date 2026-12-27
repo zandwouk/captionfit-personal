@@ -1,0 +1,15 @@
+# 红灯阶段真实输出摘要（先写测试，未实现时）
+# 命令：npm test（2026-12-27 13:48 +08）
+# 完整原始输出 146KB 未入库；下面是全部失败用例与汇总行。
+
+ FAIL  src/App.test.tsx > 输入联动、风险提示与空错误态 > 修改文稿与参数后统计、分镜、风险清单和警告同步更新
+ FAIL  src/App.test.tsx > 输入联动、风险提示与空错误态 > 无效时长显示错误态与空分镜，而不是崩溃或伪成功
+ FAIL  src/App.test.tsx > 风险清单与镜头定位 > 完整风险清单列出全部五条警告，不截断，每条都有定位按钮
+ FAIL  src/App.test.tsx > 风险清单与镜头定位 > 全局错误标为全局参数，不提供定位按钮；无风险时不渲染清单
+ FAIL  src/App.test.tsx > 风险清单与镜头定位 > 从 SRT 标签定位会切回分镜预览，滚动、聚焦并高亮目标镜头
+ FAIL  src/App.test.tsx > 风险清单与镜头定位 > 重复点击同一项仍会重新定位，切换目标后只保留一个高亮
+ FAIL  src/App.test.tsx > 风险清单与镜头定位 > 修改口播稿或参数会清除定位，之后仍能重新定位
+ FAIL  src/App.test.tsx > 风险清单与镜头定位 > 手动切换标签、载入示例、恢复默认与清空都会清除定位
+ FAIL  src/App.test.tsx > 风险清单与镜头定位 > 导入 TXT 后清除定位；缺少 scrollIntoView 时仍聚焦目标镜头
+ Test Files  1 failed | 5 passed (6)
+      Tests  9 failed | 78 passed (87)

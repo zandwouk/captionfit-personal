@@ -1,0 +1,373 @@
+{
+  "label": "online",
+  "base": "https://zandwouk.github.io/captionfit-personal/?qa=20261227",
+  "startedAt": "2026-12-27T06:08:40.825Z",
+  "steps": {
+    "initial": {
+      "activeTab": "分镜预览",
+      "cues": 10,
+      "riskItems": 0,
+      "riskCounter": "0",
+      "riskListVisible": false,
+      "located": [],
+      "scroll": {
+        "y": 0,
+        "width": 1440,
+        "innerWidth": 1440
+      },
+      "riskButtons": [],
+      "riskMessages": []
+    },
+    "fiveWarnings": {
+      "activeTab": "分镜预览",
+      "cues": 5,
+      "riskItems": 5,
+      "riskCounter": "5",
+      "riskListVisible": true,
+      "located": [],
+      "scroll": {
+        "y": 0,
+        "width": 1440,
+        "innerWidth": 1440
+      },
+      "riskButtons": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "riskMessages": [
+        "第 1 个镜头语速 22.1 字/秒，超过上限 1 字/秒。",
+        "第 2 个镜头语速 22.1 字/秒，超过上限 1 字/秒。",
+        "第 3 个镜头语速 22.1 字/秒，超过上限 1 字/秒。",
+        "第 4 个镜头语速 22.1 字/秒，超过上限 1 字/秒。",
+        "第 5 个镜头语速 22.1 字/秒，超过上限 1 字/秒。"
+      ]
+    },
+    "srtBeforeLocate": {
+      "activeTab": "SRT",
+      "cues": 0,
+      "riskItems": 5,
+      "riskCounter": "5",
+      "riskListVisible": true,
+      "located": [],
+      "scroll": {
+        "y": 0,
+        "width": 1440,
+        "innerWidth": 1440
+      },
+      "riskButtons": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "riskMessages": [
+        "第 1 个镜头语速 22.1 字/秒，超过上限 1 字/秒。",
+        "第 2 个镜头语速 22.1 字/秒，超过上限 1 字/秒。",
+        "第 3 个镜头语速 22.1 字/秒，超过上限 1 字/秒。",
+        "第 4 个镜头语速 22.1 字/秒，超过上限 1 字/秒。",
+        "第 5 个镜头语速 22.1 字/秒，超过上限 1 字/秒。"
+      ]
+    },
+    "locatedFromSrt": {
+      "activeTab": "分镜预览",
+      "cues": 5,
+      "riskItems": 5,
+      "riskCounter": "5",
+      "riskListVisible": true,
+      "located": [
+        {
+          "testId": "cue-3",
+          "ariaCurrent": "true",
+          "focus": true,
+          "tag": "当前定位",
+          "boxShadow": "rgba(215, 242, 106, 0.5) 0px 0px 0px 1px, rgba(215, 242, 106, 0.11) 0px 0px 0px 4px",
+          "borderColor": "rgba(215, 242, 106, 0.82)"
+        }
+      ],
+      "scroll": {
+        "y": 368,
+        "width": 1440,
+        "innerWidth": 1440
+      },
+      "riskButtons": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "riskMessages": [
+        "第 1 个镜头语速 22.1 字/秒，超过上限 1 字/秒。",
+        "第 2 个镜头语速 22.1 字/秒，超过上限 1 字/秒。",
+        "第 3 个镜头语速 22.1 字/秒，超过上限 1 字/秒。",
+        "第 4 个镜头语速 22.1 字/秒，超过上限 1 字/秒。",
+        "第 5 个镜头语速 22.1 字/秒，超过上限 1 字/秒。"
+      ],
+      "scrollCalls": [
+        {
+          "testId": "cue-3",
+          "args": {
+            "behavior": "smooth",
+            "block": "center"
+          }
+        }
+      ]
+    },
+    "locatedAgain": {
+      "activeTab": "分镜预览",
+      "cues": 5,
+      "riskItems": 5,
+      "riskCounter": "5",
+      "riskListVisible": true,
+      "located": [
+        {
+          "testId": "cue-3",
+          "ariaCurrent": "true",
+          "focus": true,
+          "tag": "当前定位",
+          "boxShadow": "rgba(215, 242, 106, 0.5) 0px 0px 0px 1px, rgba(215, 242, 106, 0.11) 0px 0px 0px 4px",
+          "borderColor": "rgba(215, 242, 106, 0.82)"
+        }
+      ],
+      "scroll": {
+        "y": 368,
+        "width": 1440,
+        "innerWidth": 1440
+      },
+      "riskButtons": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "riskMessages": [
+        "第 1 个镜头语速 22.1 字/秒，超过上限 1 字/秒。",
+        "第 2 个镜头语速 22.1 字/秒，超过上限 1 字/秒。",
+        "第 3 个镜头语速 22.1 字/秒，超过上限 1 字/秒。",
+        "第 4 个镜头语速 22.1 字/秒，超过上限 1 字/秒。",
+        "第 5 个镜头语速 22.1 字/秒，超过上限 1 字/秒。"
+      ],
+      "scrollCalls": [
+        {
+          "testId": "cue-3",
+          "args": {
+            "behavior": "smooth",
+            "block": "center"
+          }
+        },
+        {
+          "testId": "cue-3",
+          "args": {
+            "behavior": "smooth",
+            "block": "center"
+          }
+        }
+      ]
+    },
+    "afterManualVtt": {
+      "activeTab": "VTT",
+      "cues": 0,
+      "riskItems": 5,
+      "riskCounter": "5",
+      "riskListVisible": true,
+      "located": [],
+      "scroll": {
+        "y": 0,
+        "width": 1440,
+        "innerWidth": 1440
+      },
+      "riskButtons": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "riskMessages": [
+        "第 1 个镜头语速 22.1 字/秒，超过上限 1 字/秒。",
+        "第 2 个镜头语速 22.1 字/秒，超过上限 1 字/秒。",
+        "第 3 个镜头语速 22.1 字/秒，超过上限 1 字/秒。",
+        "第 4 个镜头语速 22.1 字/秒，超过上限 1 字/秒。",
+        "第 5 个镜头语速 22.1 字/秒，超过上限 1 字/秒。"
+      ]
+    },
+    "relocatedFromVtt": {
+      "activeTab": "分镜预览",
+      "cues": 5,
+      "riskItems": 5,
+      "riskCounter": "5",
+      "riskListVisible": true,
+      "located": [
+        {
+          "testId": "cue-2",
+          "ariaCurrent": "true",
+          "focus": true,
+          "tag": "当前定位",
+          "boxShadow": "rgba(215, 242, 106, 0.5) 0px 0px 0px 1px, rgba(215, 242, 106, 0.11) 0px 0px 0px 4px",
+          "borderColor": "rgba(215, 242, 106, 0.82)"
+        }
+      ],
+      "scroll": {
+        "y": 0,
+        "width": 1440,
+        "innerWidth": 1440
+      },
+      "riskButtons": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "riskMessages": [
+        "第 1 个镜头语速 22.1 字/秒，超过上限 1 字/秒。",
+        "第 2 个镜头语速 22.1 字/秒，超过上限 1 字/秒。",
+        "第 3 个镜头语速 22.1 字/秒，超过上限 1 字/秒。",
+        "第 4 个镜头语速 22.1 字/秒，超过上限 1 字/秒。",
+        "第 5 个镜头语速 22.1 字/秒，超过上限 1 字/秒。"
+      ],
+      "scrollCalls": [
+        {
+          "testId": "cue-3",
+          "args": {
+            "behavior": "smooth",
+            "block": "center"
+          }
+        },
+        {
+          "testId": "cue-3",
+          "args": {
+            "behavior": "smooth",
+            "block": "center"
+          }
+        },
+        {
+          "testId": "cue-2",
+          "args": {
+            "behavior": "smooth",
+            "block": "center"
+          }
+        }
+      ]
+    },
+    "afterScriptEdit": {
+      "activeTab": "分镜预览",
+      "cues": 1,
+      "riskItems": 1,
+      "riskCounter": "1",
+      "riskListVisible": true,
+      "located": [],
+      "scroll": {
+        "y": 300,
+        "width": 1440,
+        "innerWidth": 1440
+      },
+      "riskButtons": [
+        null
+      ],
+      "riskMessages": [
+        "第 1 个镜头语速 9.0 字/秒，超过上限 1 字/秒。"
+      ]
+    },
+    "afterLoadSample": {
+      "activeTab": "分镜预览",
+      "cues": 10,
+      "riskItems": 10,
+      "riskCounter": "10",
+      "riskListVisible": true,
+      "located": [],
+      "scroll": {
+        "y": 67,
+        "width": 1440,
+        "innerWidth": 1440
+      },
+      "riskButtons": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "riskMessages": [
+        "第 1 个镜头语速 729.7 字/秒，超过上限 1 字/秒。",
+        "第 2 个镜头语速 740.7 字/秒，超过上限 1 字/秒。",
+        "第 3 个镜头语速 733.3 字/秒，超过上限 1 字/秒。",
+        "第 4 个镜头语速 722.2 字/秒，超过上限 1 字/秒。",
+        "第 5 个镜头语速 730.8 字/秒，超过上限 1 字/秒。",
+        "第 6 个镜头语速 729.7 字/秒，超过上限 1 字/秒。",
+        "第 7 个镜头语速 729.7 字/秒，超过上限 1 字/秒。",
+        "第 8 个镜头语速 705.9 字/秒，超过上限 1 字/秒。",
+        "第 9 个镜头语速 729.7 字/秒，超过上限 1 字/秒。",
+        "第 10 个镜头语速 714.3 字/秒，超过上限 1 字/秒。"
+      ]
+    },
+    "afterResetDefaults": {
+      "activeTab": "分镜预览",
+      "cues": 10,
+      "riskItems": 0,
+      "riskCounter": "0",
+      "riskListVisible": false,
+      "located": [],
+      "scroll": {
+        "y": 488,
+        "width": 1440,
+        "innerWidth": 1440
+      },
+      "riskButtons": [],
+      "riskMessages": []
+    },
+    "invalidDuration": {
+      "activeTab": "分镜预览",
+      "cues": 0,
+      "riskItems": 1,
+      "riskCounter": "1",
+      "riskListVisible": true,
+      "located": [],
+      "scroll": {
+        "y": 361,
+        "width": 1440,
+        "innerWidth": 1440
+      },
+      "riskButtons": [],
+      "riskMessages": [
+        "音频总时长必须大于 0 秒。"
+      ],
+      "globalTag": "全局参数",
+      "locateButtons": 0
+    },
+    "vttExport": {
+      "startsWithWebvtt": true,
+      "suggestedFilename": "captionfit.vtt",
+      "exportActiveTab": "VTT",
+      "savedBytes": 987
+    },
+    "final": {
+      "activeTab": "分镜预览",
+      "cues": 10,
+      "riskItems": 0,
+      "riskCounter": "0",
+      "riskListVisible": false,
+      "located": [],
+      "scroll": {
+        "y": 0,
+        "width": 1440,
+        "innerWidth": 1440
+      },
+      "riskButtons": [],
+      "riskMessages": []
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "finishedAt": "2026-12-27T06:08:47.910Z"
+}

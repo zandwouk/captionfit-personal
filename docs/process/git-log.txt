@@ -1,0 +1,14 @@
+# Git 提交记录（main，按时间正序）
+
+```text
+ab42f22 2026-12-27 chore: import CaptionFit v1.0 baseline
+a4ef24d 2026-12-27 docs: add personal workflow and toolchain
+b842770 2026-12-27 docs: define v1.1 requirements and acceptance criteria
+516a58a 2026-12-27 docs: design the risk list and cue locator
+c9bea78 2026-12-27 docs: update AI collaboration contract for the personal delivery
+e695249 2026-12-27 test(ui): cover complete risk list and cue locator
+0a330b8 2026-12-27 feat(ui): add complete risk list and cue locator
+54acbcf 2026-12-27 fix(ui): align locator label and test reduced motion
+8e15c36 2026-12-27 docs: sync v1.1 traceability with tested behavior
+f744b50 2026-12-27 chore: prepare personal v1.1 package identity
+```

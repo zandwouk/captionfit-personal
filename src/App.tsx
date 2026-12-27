@@ -123,7 +123,7 @@ export default function App() {
       });
     }
     target.focus({ preventScroll: true });
-  }, [locateRequest, activeTab, result.cues]);
+  }, [locateRequest, activeTab]);
 
   const errorIssues = result.issues.filter((issue) => issue.severity === 'error');
   const warningIssues = result.issues.filter(
@@ -609,10 +609,9 @@ export default function App() {
                           <button
                             type="button"
                             className="risk-item__locate"
-                            aria-label={`定位到第 ${cueIndex} 个镜头`}
                             onClick={() => locateIssue(cueIndex)}
                           >
-                            定位镜头 {String(cueIndex).padStart(2, '0')}
+                            定位到第 {cueIndex} 个镜头
                           </button>
                         ) : (
                           <span className="risk-item__global">全局参数</span>

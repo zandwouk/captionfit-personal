@@ -53,6 +53,7 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   window.localStorage.clear();
+  delete (window as { matchMedia?: unknown }).matchMedia;
 });
 
 describe('首次打开与默认工作台', () => {
@@ -502,7 +503,7 @@ describe('风险清单与镜头定位', () => {
     expect(within(riskList).queryByRole('button')).not.toBeInTheDocument();
   });
 
-  it('从 SRT 标签定位会切回分镜预览，滚动、聚焦并高亮目标镜头', async () => {
+  it('从 SRT 与 VTT 标签定位都会切回分镜预览并滚动、聚焦、高亮', async () => {
     render(<App />);
     useFiveCuesWithWarnings();
     fireEvent.click(screen.getByRole('tab', { name: 'SRT' }));
@@ -530,6 +531,27 @@ describe('风险清单与镜头定位', () => {
       behavior: 'smooth',
       block: 'center',
     });
+
+    fireEvent.click(screen.getByRole('tab', { name: 'VTT' }));
+    await waitFor(() => expect(locatedCues()).toHaveLength(0));
+    expect(screen.getByRole('tab', { name: 'VTT' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: '定位到第 2 个镜头' }),
+    );
+    const cue2 = await screen.findByTestId('cue-2');
+    await waitFor(() =>
+      expect(screen.getByRole('tab', { name: '分镜预览' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      ),
+    );
+    await waitFor(() => expect(cue2).toHaveAttribute('data-located', 'true'));
+    expect(cue2).toHaveFocus();
+    expect(scrollIntoViewMock).toHaveBeenCalledTimes(2);
   });
 
   it('重复点击同一项仍会重新定位，切换目标后只保留一个高亮', async () => {
@@ -684,5 +706,35 @@ describe('风险清单与镜头定位', () => {
     await waitFor(() => expect(cue1).toHaveAttribute('data-located', 'true'));
     expect(cue1).toHaveFocus();
     expect(scrollIntoViewMock).not.toHaveBeenCalled();
+  });
+
+  it('prefers-reduced-motion 时改用即时滚动', async () => {
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      writable: true,
+      value: vi.fn((query: string) => ({
+        matches: query === '(prefers-reduced-motion: reduce)',
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    });
+    render(<App />);
+    useFiveCuesWithWarnings();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: '定位到第 2 个镜头' }),
+    );
+    const cue2 = await screen.findByTestId('cue-2');
+    await waitFor(() => expect(cue2).toHaveAttribute('data-located', 'true'));
+    expect(cue2).toHaveFocus();
+    expect(scrollIntoViewMock).toHaveBeenCalledWith({
+      behavior: 'auto',
+      block: 'center',
+    });
   });
 });

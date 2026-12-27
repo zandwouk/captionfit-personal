@@ -159,7 +159,7 @@ v1.0 留下的一个具体问题是：**风险横幅只展开前三条**，其�
 | AC-19 | GitHub Actions CI / Deploy 真实运行 | Actions 运行链接、线上 QA |
 | AC-20 | 文档核对 | `docs/Process-Evidence.md`、`docs/process/` |
 | AC-21 | `App.test.tsx`：完整清单不截断、全局错误无定位按钮、级别标识 | 风险清单截图 |
-| AC-22 | `App.test.tsx`：定位高亮/焦点/滚动、重复定位、缺失目标、无 `scrollIntoView` | 浏览器 QA JSON、定位后截图 |
+| AC-22 | `App.test.tsx`：定位高亮/焦点/滚动、重复定位、无 `scrollIntoView`、reduced-motion；缺失目标为无 UI 触达路径的防御分支，组件测试未覆盖，经代码审查确认 | 浏览器 QA JSON、定位后截图 |
 | AC-23 | `App.test.tsx`：SRT/VTT 下点击定位切回预览 | 浏览器 QA |
 | AC-24 | `App.test.tsx`：改稿/改参数/载入示例/清空/恢复默认/导入/切标签清理；基线回归 | 全量测试结果 |
 

@@ -815,7 +815,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  max-height: 186px;
+  max-height: 210px;
   overflow-y: auto;
   scrollbar-color: #3c4e42 transparent;
   scrollbar-width: thin;

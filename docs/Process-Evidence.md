@@ -65,7 +65,7 @@
 - 基线：`ab42f22` `chore: import CaptionFit v1.0 baseline`（标签 `v1.0-baseline`）。
 - PR #5 契约与设计（4 条）：`a4ef24d` 个人工作流与工具链 → `b842770` v1.1 需求与验收 → `516a58a` 风险清单/定位设计 → `c9bea78` AI 协作契约。
 - PR #6 v1.1 增量（5 条）：`e695249` 红灯测试 → `0a330b8` 实现 → `54acbcf` 审查修正/文案/reduced-motion → `8e15c36` 文档口径同步 → `f744b50` 包身份与仓库链接。
-- 最终文档（5 条，最终文档 PR）：测试/QA/审查证据 → 测试报告与代码审查 → AI 协作记录与实践总结 → 个人反思与证据索引 → README 与 v1.1 状态收尾。完整记录见 [`process/git-log.txt`](process/git-log.txt) 与 `git log --oneline`。
+- 最终文档（5 条，最终文档 PR #7）：测试/QA/审查证据 → 测试报告与代码审查 → AI 协作记录与实践总结 → 个人反思与证据索引 → README 与 v1.1 状态收尾。`process/git-log.txt` 保存到 `f744b50` 为止的 10 条记录；加上这 5 条即当前 main 的 15 条，完整哈希见 `git log --oneline`。
 
 ### 4.2 Issue、Label、Milestone
 
@@ -77,6 +77,8 @@
 | [#4](https://github.com/zandwouk/captionfit-personal/issues/4) | [Release] 部署 v1.1、线上验收与个人版总结 | CLOSED | 由最终文档 PR 关闭 |
 
 Labels：`type:docs`、`type:feature`、`type:test`、`area:ui`、`priority:P0`、`process`；Milestone：`v1.1 个人版交付`（已关闭）。Issue 快照见 `docs/process/issues/`。
+
+> 快照说明：`process/issues/03.md`、`04.md` 抓取于最终文档 PR 合并前，文件内状态为 OPEN；PR #7 合并后已由 GitHub 自动关闭。表格状态以合并后实时页面为准。
 
 ### 4.3 PR 与 Actions
 

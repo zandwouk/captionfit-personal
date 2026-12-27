@@ -1,0 +1,61 @@
+npm notice run captionfit@1.0.0 test:coverage
+npm notice run vitest run --coverage
+
+ RUN  v4.1.12 E:/homework/现代软件工程-个人/captionfit-personal
+      Coverage enabled with v8
+
+(node:158428) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:189152) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:186592) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:123856) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:170840) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:156516) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/core/export.test.ts (5 tests) 9ms
+ ✓ src/core/timing.test.ts (14 tests) 15ms
+ ✓ src/core/text.test.ts (24 tests) 29ms
+ ✓ src/core/storage.test.ts (9 tests) 16ms
+ ✓ src/core/caption.test.ts (15 tests) 32ms
+ ✓ src/App.test.tsx (21 tests) 8508ms
+     ✓ 展示示例稿、默认参数、统计、分镜与零风险状态  724ms
+     ✓ 空稿显示引导态，可重新载入示例并关闭提示  463ms
+     ✓ 恢复默认参数但不改动当前文稿  331ms
+     ✓ 在分镜、SRT、VTT 间切换并按当前格式复制，提示可关闭  505ms
+     ✓ 空输出与剪贴板不可用时给出可理解的错误提示  447ms
+     ✓ 空字幕与下载 API 异常时不崩溃  350ms
+     ✓ 空文件、超大文件与读取失败均保留原稿并提示  377ms
+     ✓ 完整风险清单列出全部五条警告，不截断，每条都有定位按钮  313ms
+     ✓ 从 SRT 与 VTT 标签定位都会切回分镜预览并滚动、聚焦、高亮  623ms
+     ✓ 重复点击同一项仍会重新定位，切换目标后只保留一个高亮  425ms
+     ✓ 修改口播稿或参数会清除定位，之后仍能重新定位  510ms
+     ✓ 手动切换标签、载入示例、恢复默认与清空都会清除定位  1401ms
+     ✓ 导入 TXT 后清除定位；缺少 scrollIntoView 时仍聚焦目标镜头  475ms
+     ✓ prefers-reduced-motion 时改用即时滚动  301ms
+
+ Test Files  6 passed (6)
+      Tests  88 passed (88)
+   Start at  14:02:55
+   Duration  12.73s (transform 989ms, setup 3.98s, import 1.55s, tests 8.61s, environment 13.15s)
+
+ % Coverage report from v8
+-------------|---------|----------|---------|---------|---------------------
+File         | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s   
+-------------|---------|----------|---------|---------|---------------------
+All files    |   97.61 |    91.36 |   99.02 |   98.15 |                     
+ src         |   97.59 |    94.48 |   97.77 |   99.32 |                     
+  App.tsx    |   97.57 |    94.48 |   97.77 |   99.31 | 195                 
+  sample.ts  |     100 |      100 |     100 |     100 |                     
+ src/core    |   97.62 |    89.65 |     100 |   97.64 |                     
+  caption.ts |     100 |    94.87 |     100 |     100 | 211-218             
+  export.ts  |     100 |      100 |     100 |     100 |                     
+  index.ts   |       0 |        0 |       0 |       0 |                     
+  storage.ts |   95.65 |    97.43 |     100 |      95 | 25-27               
+  text.ts    |   96.33 |    82.64 |     100 |   96.44 | 138-139,143,182-184 
+  timing.ts  |     100 |      100 |     100 |     100 |                     
+  types.ts   |     100 |      100 |     100 |     100 |                     
+-------------|---------|----------|---------|---------|---------------------

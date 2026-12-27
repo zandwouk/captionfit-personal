@@ -1,0 +1,454 @@
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import App from './App';
+import {
+  getDefaultOptions,
+  loadDraft,
+  saveDraft,
+  STORAGE_KEY,
+} from './core';
+import { SAMPLE_SCRIPT } from './sample';
+
+let writeTextMock: ReturnType<typeof vi.fn>;
+let createObjectURLMock: ReturnType<typeof vi.fn>;
+let revokeObjectURLMock: ReturnType<typeof vi.fn>;
+
+beforeEach(() => {
+  window.localStorage.clear();
+  writeTextMock = vi.fn().mockResolvedValue(undefined);
+  createObjectURLMock = vi.fn(() => 'blob:mock');
+  revokeObjectURLMock = vi.fn();
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: { writeText: writeTextMock },
+  });
+  Object.defineProperty(URL, 'createObjectURL', {
+    configurable: true,
+    writable: true,
+    value: createObjectURLMock,
+  });
+  Object.defineProperty(URL, 'revokeObjectURL', {
+    configurable: true,
+    writable: true,
+    value: revokeObjectURLMock,
+  });
+});
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  window.localStorage.clear();
+});
+
+describe('首次打开与默认工作台', () => {
+  it('展示示例稿、默认参数、统计、分镜与零风险状态', () => {
+    render(<App />);
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      '把口播稿，切成能直接进剪辑软件的字幕。',
+    );
+    expect(screen.getByLabelText('口播稿')).toHaveValue(SAMPLE_SCRIPT);
+    expect(screen.getByLabelText('音频总时长')).toHaveValue(48);
+    expect(screen.getByLabelText('单行上限')).toHaveValue(16);
+    expect(screen.getByLabelText('每屏行数')).toHaveValue(2);
+    expect(screen.getByLabelText('语速上限')).toHaveValue(7.5);
+    expect(screen.getByLabelText('单屏上限')).toHaveValue(8);
+    expect(screen.getByLabelText('段间停顿')).toHaveValue(80);
+    expect(screen.getByTestId('stat-cues')).toHaveTextContent('10');
+    expect(screen.getByTestId('stat-cps')).toHaveTextContent('4.3');
+    expect(screen.getByTestId('stat-cps')).toHaveTextContent('字/秒');
+    expect(screen.getByTestId('stat-end')).toHaveTextContent('00:48.0');
+    expect(screen.getByTestId('stat-risk')).toHaveTextContent('0');
+    expect(screen.getByTestId('risk-banner')).toHaveAttribute('data-tone', 'ok');
+    expect(screen.getByTestId('risk-banner')).toHaveTextContent(
+      '全部镜头通过语速与单屏时长检查',
+    );
+    const list = screen.getByRole('list', { name: '字幕镜头列表' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(10);
+    expect(screen.getByTestId('cue-1')).toHaveTextContent('如果你也做过口播视频');
+    expect(screen.getByRole('tab', { name: '分镜预览' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getByRole('tab', { name: 'SRT' })).toHaveAttribute(
+      'aria-selected',
+      'false',
+    );
+    expect(screen.queryByTestId('export-preview')).not.toBeInTheDocument();
+    expect(screen.getByText('示例口播稿 · 可直接修改')).toBeInTheDocument();
+    expect(loadDraft()?.script).toBe(SAMPLE_SCRIPT);
+  });
+
+  it('空稿显示引导态，可重新载入示例并关闭提示', () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('button', { name: '清空' }));
+
+    expect(screen.getByLabelText('口播稿')).toHaveValue('');
+    expect(screen.getByTestId('empty-state')).toHaveTextContent('还没有口播稿');
+    expect(screen.getByTestId('stat-cues')).toHaveTextContent('00');
+    expect(screen.getByTestId('stat-cps')).toHaveTextContent('—');
+    expect(screen.getByTestId('stat-end')).toHaveTextContent('—');
+    expect(screen.getByTestId('stat-risk')).toHaveTextContent('0');
+    expect(screen.queryByTestId('risk-banner')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('list', { name: '字幕镜头列表' }),
+    ).not.toBeInTheDocument();
+    expect(loadDraft()?.script).toBe('');
+
+    fireEvent.click(screen.getByRole('button', { name: '载入示例' }));
+
+    expect(screen.getByLabelText('口播稿')).toHaveValue(SAMPLE_SCRIPT);
+    expect(screen.getByTestId('stat-cues')).toHaveTextContent('10');
+    expect(screen.getByTestId('risk-banner')).toHaveAttribute('data-tone', 'ok');
+    expect(screen.getByTestId('notice')).toHaveTextContent('已载入示例口播稿');
+    expect(screen.getByText('示例口播稿 · 可直接修改')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '关闭提示' }));
+    expect(screen.queryByTestId('notice')).not.toBeInTheDocument();
+  });
+
+  it('恢复默认参数但不改动当前文稿', () => {
+    render(<App />);
+    fireEvent.change(screen.getByLabelText('口播稿'), {
+      target: { value: '保留的测试文稿。' },
+    });
+    fireEvent.change(screen.getByLabelText('单行上限'), {
+      target: { value: '8' },
+    });
+    fireEvent.change(screen.getByLabelText('每屏行数'), {
+      target: { value: '3' },
+    });
+    expect(screen.getByLabelText('单行上限')).toHaveValue(8);
+    expect(screen.getByLabelText('每屏行数')).toHaveValue(3);
+
+    fireEvent.click(screen.getByRole('button', { name: '恢复默认' }));
+
+    expect(screen.getByLabelText('口播稿')).toHaveValue('保留的测试文稿。');
+    expect(screen.getByLabelText('单行上限')).toHaveValue(16);
+    expect(screen.getByLabelText('每屏行数')).toHaveValue(2);
+    expect(screen.getByTestId('notice')).toHaveTextContent('已恢复默认切分参数');
+  });
+});
+
+describe('输入联动、风险提示与空错误态', () => {
+  it('修改文稿与参数后统计、分镜和警告同步更新', () => {
+    render(<App />);
+
+    fireEvent.change(screen.getByLabelText('口播稿'), {
+      target: { value: '这是一段语速很快的测试文本。' },
+    });
+    fireEvent.change(screen.getByLabelText('音频总时长'), {
+      target: { value: '2' },
+    });
+    fireEvent.change(screen.getByLabelText('语速上限'), {
+      target: { value: '5' },
+    });
+    fireEvent.change(screen.getByLabelText('单屏上限'), {
+      target: { value: '1' },
+    });
+
+    expect(screen.getByTestId('stat-cues')).toHaveTextContent('01');
+    expect(screen.getByTestId('stat-cps')).toHaveTextContent('6.5');
+    expect(screen.getByTestId('stat-risk')).toHaveTextContent('2');
+    const banner = screen.getByTestId('risk-banner');
+    expect(banner).toHaveAttribute('data-tone', 'warn');
+    expect(banner).toHaveTextContent('发现 2 条提示，可检查后继续导出');
+    expect(banner).toHaveTextContent('第 1 个镜头语速 6.5 字/秒，超过上限 5 字/秒。');
+    expect(banner).toHaveTextContent('第 1 个镜头时长 2.0 秒，超过单屏上限 1 秒。');
+
+    const cue = screen.getByTestId('cue-1');
+    expect(cue).toHaveClass('cue--warning');
+    expect(within(cue).getByText(/语速超过上限/)).toBeInTheDocument();
+    expect(within(cue).getByText(/单屏时长超过上限/)).toBeInTheDocument();
+    expect(within(cue).getByText('2 项提示')).toBeInTheDocument();
+  });
+
+  it('风险超过三条时只展开前三条，其余以数量提示', () => {
+    render(<App />);
+    fireEvent.change(screen.getByLabelText('口播稿'), {
+      target: { value: '第一句。\n第二句。\n第三句。\n第四句。\n第五句。' },
+    });
+    fireEvent.change(screen.getByLabelText('音频总时长'), {
+      target: { value: '1' },
+    });
+    fireEvent.change(screen.getByLabelText('语速上限'), {
+      target: { value: '1' },
+    });
+
+    expect(screen.getByTestId('stat-cues')).toHaveTextContent('05');
+    expect(screen.getByTestId('stat-risk')).toHaveTextContent('5');
+    const banner = screen.getByTestId('risk-banner');
+    expect(banner).toHaveAttribute('data-tone', 'warn');
+    expect(within(banner).getAllByRole('listitem')).toHaveLength(4);
+    expect(banner).toHaveTextContent('还有 2 条提示，见下方镜头标记。');
+    expect(screen.getByTestId('cue-5')).toHaveClass('cue--warning');
+  });
+
+  it('无效时长显示错误态与空分镜，而不是崩溃或伪成功', () => {
+    render(<App />);
+
+    fireEvent.change(screen.getByLabelText('音频总时长'), {
+      target: { value: '0' },
+    });
+
+    expect(screen.getByTestId('stat-cues')).toHaveTextContent('00');
+    expect(screen.getByTestId('stat-cps')).toHaveTextContent('—');
+    expect(screen.getByTestId('stat-end')).toHaveTextContent('—');
+    expect(screen.getByTestId('stat-risk')).toHaveTextContent('1');
+    expect(screen.getByTestId('empty-state')).toHaveTextContent(
+      '参数还需要调整',
+    );
+    const banner = screen.getByTestId('risk-banner');
+    expect(banner).toHaveAttribute('data-tone', 'danger');
+    expect(banner).toHaveTextContent('发现 1 个错误');
+    expect(banner).toHaveTextContent('音频总时长必须大于 0 秒。');
+    expect(
+      screen.queryByRole('list', { name: '字幕镜头列表' }),
+    ).not.toBeInTheDocument();
+  });
+});
+
+describe('标签、复制与下载', () => {
+  it('在分镜、SRT、VTT 间切换并按当前格式复制，提示可关闭', async () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('tab', { name: 'SRT' }));
+    expect(screen.getByRole('tab', { name: 'SRT' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    const srtPreview = screen.getByTestId('export-preview');
+    expect(srtPreview.textContent).toMatch(
+      /^1\n00:00:00,000 --> 00:00:06,258\n/,
+    );
+    expect(srtPreview.textContent).not.toContain('WEBVTT');
+
+    fireEvent.click(screen.getByRole('button', { name: '复制 SRT' }));
+    await waitFor(() => expect(writeTextMock).toHaveBeenCalledTimes(1));
+    expect(writeTextMock.mock.calls[0][0]).toContain(
+      '00:00:00,000 --> 00:00:06,258',
+    );
+    expect(writeTextMock.mock.calls[0][0]).not.toContain('WEBVTT');
+    expect(screen.getByTestId('notice')).toHaveTextContent('已复制 SRT');
+
+    fireEvent.click(screen.getByRole('tab', { name: 'VTT' }));
+    expect(screen.getByRole('tab', { name: 'VTT' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    const vttPreview = screen.getByTestId('export-preview');
+    expect(vttPreview.textContent?.startsWith('WEBVTT\n\n')).toBe(true);
+    expect(vttPreview.textContent).toContain('00:00:00.000 --> 00:00:06.258');
+
+    fireEvent.click(screen.getByRole('button', { name: '复制 VTT' }));
+    await waitFor(() => expect(writeTextMock).toHaveBeenCalledTimes(2));
+    expect(writeTextMock.mock.calls[1][0]).toContain('WEBVTT');
+    expect(screen.getByTestId('notice')).toHaveTextContent('已复制 VTT');
+
+    fireEvent.click(screen.getByRole('button', { name: '关闭提示' }));
+    expect(screen.queryByTestId('notice')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: '分镜预览' }));
+    expect(
+      screen.getByRole('list', { name: '字幕镜头列表' }),
+    ).toBeInTheDocument();
+  });
+
+  it('空输出与剪贴板不可用时给出可理解的错误提示', async () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('button', { name: '清空' }));
+    fireEvent.click(screen.getByRole('button', { name: '复制 SRT' }));
+    expect(screen.getByTestId('notice')).toHaveTextContent(
+      '当前没有可复制的字幕',
+    );
+    expect(writeTextMock).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: '载入示例' }));
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: undefined,
+    });
+    fireEvent.click(screen.getByRole('button', { name: '复制 SRT' }));
+    await waitFor(() =>
+      expect(screen.getByTestId('notice')).toHaveTextContent(
+        '剪贴板不可用，请切换到对应文本标签手动全选复制。',
+      ),
+    );
+
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: vi.fn().mockRejectedValue(new Error('denied')) },
+    });
+    fireEvent.click(screen.getByRole('button', { name: '复制 SRT' }));
+    await waitFor(() =>
+      expect(screen.getByTestId('notice')).toHaveTextContent('剪贴板不可用'),
+    );
+  });
+
+  it('按当前格式生成下载文件名并释放 Blob URL', () => {
+    const downloadState: { name?: string; href?: string } = {};
+    const clickSpy = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(function (this: HTMLAnchorElement) {
+        downloadState.name = this.download;
+        downloadState.href = this.href;
+      });
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('button', { name: '下载 .srt' }));
+
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+    expect(downloadState.name).toBe('captionfit.srt');
+    expect(downloadState.href).toBe('blob:mock');
+    const srtBlob = createObjectURLMock.mock.calls[0][0] as Blob;
+    expect(srtBlob.type).toContain('application/x-subrip');
+    expect(revokeObjectURLMock).toHaveBeenCalledWith('blob:mock');
+    expect(screen.getByTestId('notice')).toHaveTextContent(
+      '已生成 captionfit.srt 下载',
+    );
+
+    fireEvent.click(screen.getByRole('tab', { name: 'VTT' }));
+    fireEvent.click(screen.getByRole('button', { name: '下载 .vtt' }));
+
+    expect(clickSpy).toHaveBeenCalledTimes(2);
+    expect(downloadState.name).toBe('captionfit.vtt');
+    const vttBlob = createObjectURLMock.mock.calls[1][0] as Blob;
+    expect(vttBlob.type).toContain('text/vtt');
+    expect(screen.getByTestId('notice')).toHaveTextContent(
+      '已生成 captionfit.vtt 下载',
+    );
+  });
+
+  it('空字幕与下载 API 异常时不崩溃', () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('button', { name: '清空' }));
+    fireEvent.click(screen.getByRole('button', { name: '下载 .srt' }));
+    expect(screen.getByTestId('notice')).toHaveTextContent(
+      '当前没有可下载的字幕',
+    );
+    expect(createObjectURLMock).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: '载入示例' }));
+    createObjectURLMock.mockImplementationOnce(() => {
+      throw new Error('blob unavailable');
+    });
+    fireEvent.click(screen.getByRole('button', { name: '下载 .srt' }));
+    expect(screen.getByTestId('notice')).toHaveTextContent(
+      '生成下载文件失败，请切换到文本标签手动复制。',
+    );
+  });
+});
+
+describe('TXT 导入', () => {
+  it('导入有效文件后替换文稿、显示来源，并在手改后清除来源', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const input = screen.getByLabelText('导入 TXT 文件');
+    const file = new File(['导入的第一句。导入的第二句。'], '我的稿子.txt', {
+      type: 'text/plain',
+    });
+
+    await user.upload(input, file);
+
+    await waitFor(() =>
+      expect(screen.getByLabelText('口播稿')).toHaveValue(
+        '导入的第一句。导入的第二句。',
+      ),
+    );
+    expect(screen.getByTestId('notice')).toHaveTextContent(
+      '已导入 我的稿子.txt',
+    );
+    expect(screen.getByText(/已载入：我的稿子\.txt/)).toBeInTheDocument();
+    expect(screen.getByTestId('stat-cues')).toHaveTextContent('01');
+
+    fireEvent.change(screen.getByLabelText('口播稿'), {
+      target: { value: '手动修改后的稿子。' },
+    });
+    expect(screen.queryByText(/已载入：我的稿子/)).not.toBeInTheDocument();
+    expect(screen.getByText('换行分段 · 标点自动分句')).toBeInTheDocument();
+  });
+
+  it('空文件、超大文件与读取失败均保留原稿并提示', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const input = screen.getByLabelText('导入 TXT 文件');
+
+    await user.upload(
+      input,
+      new File(['   \n\t '], 'empty.txt', { type: 'text/plain' }),
+    );
+    await waitFor(() =>
+      expect(screen.getByTestId('notice')).toHaveTextContent('文件内容为空'),
+    );
+    expect(screen.getByLabelText('口播稿')).toHaveValue(SAMPLE_SCRIPT);
+
+    const bigFile = new File(['x'], 'big.txt', { type: 'text/plain' });
+    Object.defineProperty(bigFile, 'size', { value: 300_001 });
+    await user.upload(input, bigFile);
+    await waitFor(() =>
+      expect(screen.getByTestId('notice')).toHaveTextContent('超过 300 KB'),
+    );
+    expect(screen.getByLabelText('口播稿')).toHaveValue(SAMPLE_SCRIPT);
+
+    const broken = new File(['会失败的内容'], 'broken.txt', {
+      type: 'text/plain',
+    });
+    Object.defineProperty(broken, 'text', {
+      configurable: true,
+      value: vi.fn().mockRejectedValue(new Error('read failed')),
+    });
+    await user.upload(input, broken);
+    await waitFor(() =>
+      expect(screen.getByTestId('notice')).toHaveTextContent(
+        '读取文件失败，当前口播稿保持不变。',
+      ),
+    );
+    expect(screen.getByLabelText('口播稿')).toHaveValue(SAMPLE_SCRIPT);
+  });
+});
+
+describe('草稿自动保存与恢复', () => {
+  it('从有效草稿恢复文稿与参数', () => {
+    saveDraft({
+      script: '恢复测试。恢复第二句。',
+      options: {
+        ...getDefaultOptions(),
+        durationSeconds: 10,
+        maxCharsPerLine: 8,
+        gapMs: 0,
+      },
+    });
+
+    render(<App />);
+
+    expect(screen.getByLabelText('口播稿')).toHaveValue('恢复测试。恢复第二句。');
+    expect(screen.getByLabelText('音频总时长')).toHaveValue(10);
+    expect(screen.getByLabelText('单行上限')).toHaveValue(8);
+    expect(screen.getByLabelText('段间停顿')).toHaveValue(0);
+    expect(screen.getByTestId('stat-cues')).toHaveTextContent('01');
+    expect(screen.getByTestId('stat-end')).toHaveTextContent('00:10.0');
+  });
+
+  it('损坏的草稿被安全忽略并回退到示例', () => {
+    window.localStorage.setItem(STORAGE_KEY, '{broken json');
+
+    render(<App />);
+
+    expect(screen.getByLabelText('口播稿')).toHaveValue(SAMPLE_SCRIPT);
+    expect(screen.getByTestId('stat-cues')).toHaveTextContent('10');
+    expect(screen.getByTestId('risk-banner')).toHaveAttribute('data-tone', 'ok');
+    expect(screen.getByTestId('stat-risk')).toHaveTextContent('0');
+  });
+});
+

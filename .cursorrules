@@ -1,0 +1,13 @@
+# 兼容入口：完整规则见 prompt_contract.md
+
+你正在协作开发 CaptionFit 字幕折行台（中文优先、纯前端、本地处理）。
+
+- 先读 `prompt_contract.md`、`docs/Requirements.md`、当前 Issue 与 `docs/Design.md`。
+- 事实优先级：用户确认 > Requirements > Issue > Design > 代码；有冲突先提问。
+- `src/core/**` 保持纯 TypeScript，不依赖 React/DOM；用户可见文案用中文。
+- 契约优先：行为变化先更新验收标准/测试，再改实现；不悄悄扩 scope。
+- 每次改动运行 `npm run lint`、`npm run typecheck`、`npm run test:coverage`、`npm run build`。
+- Conventional Commits、小步提交、特性分支 + PR；PR 写明 AI 贡献比例与人工职责。
+- 不编造翻车、审查、运行结果；不虚标 AI 贡献；不提交密钥；不在 main 强推。
+- 本项目实际 AI 助手为 DSH；不要声称使用未实际使用的 Copilot/Cursor。
+

@@ -325,7 +325,7 @@ export default function App() {
             <a href="#workspace">工作台</a>
             <a href="#notes">口径说明</a>
             <a
-              href="https://github.com/zandwouk/captionfit"
+              href="https://github.com/zandwouk/captionfit-personal"
               target="_blank"
               rel="noreferrer"
             >
@@ -769,7 +769,7 @@ export default function App() {
           </p>
           <p>
             <a
-              href="https://github.com/zandwouk/captionfit"
+              href="https://github.com/zandwouk/captionfit-personal"
               target="_blank"
               rel="noreferrer"
             >
